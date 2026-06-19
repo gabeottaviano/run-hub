@@ -1,0 +1,608 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#0E1B24;          /* pre-dawn sky */
+    --ink-2:#13242F;        /* surface */
+    --ink-3:#1A2E3A;        /* raised surface */
+    --line:#27424F;         /* hairlines */
+    --paper:#F3EEE3;        /* warm off-white text */
+    --muted:#88A2AE;        /* secondary text */
+    --easy:#5BC8C0;         /* cool = easy effort (the lesson) */
+    --hard:#F2674A;         /* warm = long / race */
+    --work:#F0A23B;         /* amber = tempo / intervals / strides */
+    --rest:#5E7682;
+    --display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+    --body:'Inter',system-ui,-apple-system,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 80px}
+
+  /* ---- header ---- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,56px);letter-spacing:.02em;line-height:.9;margin:0;text-transform:uppercase}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--hard);align-self:center;box-shadow:0 0 0 4px rgba(242,103,74,.15)}
+  .brand .sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+  .count{text-align:right;font-family:var(--mono)}
+  .count .big{font-family:var(--display);font-weight:700;font-size:clamp(30px,7vw,46px);color:var(--easy);line-height:.9}
+  .count .lbl{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+
+  /* ---- tabs ---- */
+  nav{display:flex;gap:4px;margin:18px 0 22px;background:var(--ink-2);padding:5px;border-radius:12px;border:1px solid var(--line)}
+  nav button{flex:1;background:none;border:none;color:var(--muted);font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.04em;text-transform:uppercase;padding:9px 6px;border-radius:8px;cursor:pointer;transition:.15s}
+  nav button:hover{color:var(--paper)}
+  nav button.active{background:var(--ink-3);color:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+
+  .view{display:none;animation:fade .25s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---- cards ---- */
+  .card{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card + .card{margin-top:14px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h2.sec{font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.02em;margin:26px 0 12px}
+  h2.sec:first-child{margin-top:4px}
+
+  .grid{display:grid;gap:12px}
+  @media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+
+  .stat .n{font-family:var(--display);font-weight:700;font-size:38px;line-height:.9}
+  .stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+  .rule{background:linear-gradient(180deg,var(--ink-3),var(--ink-2));border:1px solid var(--line);border-left:3px solid var(--easy);border-radius:12px;padding:16px 18px}
+  .rule h3{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;margin:0 0 4px;letter-spacing:.02em}
+  .rule p{margin:0;color:var(--paper)}
+  .rule .tt{color:var(--easy);font-weight:600}
+
+  /* ---- pace table ---- */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  td.pace{font-family:var(--mono);font-weight:600;color:var(--paper)}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:20px;font-weight:600}
+  .t-easy{color:var(--easy);background:rgba(91,200,192,.12)}
+  .t-hard{color:var(--hard);background:rgba(242,103,74,.12)}
+  .t-work{color:var(--work);background:rgba(240,162,59,.12)}
+  .t-rest{color:var(--rest);background:rgba(94,118,130,.14)}
+
+  /* ---- plan ---- */
+  .phasebar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .phasebar span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .phasebar i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  .week{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--ink-2)}
+  .week.now{box-shadow:0 0 0 1px var(--easy),0 8px 30px -16px rgba(91,200,192,.6)}
+  .whead{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none}
+  .whead:hover{background:var(--ink-3)}
+  .wnum{font-family:var(--display);font-weight:700;font-size:30px;line-height:.85;min-width:46px}
+  .wmeta{flex:1;min-width:0}
+  .wmeta .ph{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .wmeta .ttl{font-weight:600;font-size:15px}
+  .wright{text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+  .nowtag{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--easy);padding:2px 7px;border-radius:20px;font-weight:700}
+  .caret{transition:.2s;color:var(--muted);font-size:13px}
+  .week.open .caret{transform:rotate(90deg)}
+  .wbody{display:none;border-top:1px solid var(--line);padding:6px 8px 10px}
+  .week.open .wbody{display:block}
+
+  .ses{display:flex;align-items:flex-start;gap:11px;padding:10px;border-radius:9px}
+  .ses:hover{background:var(--ink-3)}
+  .chk{appearance:none;-webkit-appearance:none;min-width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;margin-top:2px;cursor:pointer;position:relative;background:var(--ink);transition:.15s}
+  .chk:hover{border-color:var(--easy)}
+  .chk:checked{background:var(--easy);border-color:var(--easy)}
+  .chk:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .sbody{flex:1;min-width:0}
+  .sbody .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sday{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-width:34px}
+  .stitle{font-weight:600;font-size:14px}
+  .sdetail{color:var(--muted);font-size:13px;margin-top:2px}
+  .ses.done .stitle,.ses.done .sdetail{text-decoration:line-through;opacity:.5}
+  .bar{height:4px;border-radius:4px;background:var(--ink-3);margin:2px 8px 0;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--easy);width:0;transition:.4s}
+
+  /* ---- log ---- */
+  form.add{display:grid;gap:10px}
+  @media(min-width:620px){form.add{grid-template-columns:1.1fr 1fr 1fr 1.3fr auto}}
+  .fld label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fld input,.fld select{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:9px 10px;font-family:var(--body);font-size:14px}
+  .fld input:focus,.fld select:focus{outline:none;border-color:var(--easy)}
+  .fld.go{display:flex;align-items:flex-end}
+  button.primary{width:100%;background:var(--easy);color:var(--ink);border:none;border-radius:8px;padding:10px 16px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:.15s}
+  button.primary:hover{filter:brightness(1.08)}
+  .hint{font-size:12px;color:var(--muted);margin:8px 2px 0}
+
+  .runs{margin-top:6px}
+  .subhead{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .run{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--ink-2)}
+  .run .dist{font-family:var(--display);font-weight:700;font-size:26px;line-height:.85;min-width:74px}
+  .run .dist small{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);display:block;letter-spacing:.06em}
+  .run .mid .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .run .when{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .run .note{font-size:13px;color:var(--paper);margin-top:3px}
+  .run .pacebox{text-align:right;font-family:var(--mono);white-space:nowrap}
+  .run .pacebox .p{font-weight:600;font-size:17px}
+  .run .pacebox .t{font-size:11px;color:var(--muted)}
+  .del{background:none;border:none;color:var(--rest);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:6px}
+  .del:hover{color:var(--hard);background:rgba(242,103,74,.1)}
+
+  .nostore{font-size:12px;color:var(--work);background:rgba(240,162,59,.1);border:1px solid rgba(240,162,59,.3);border-radius:8px;padding:8px 10px;margin-bottom:12px;display:none}
+
+  /* ---- guide ---- */
+  .guide p{color:var(--paper)}
+  .guide ul{margin:8px 0 0;padding-left:0;list-style:none}
+  .guide li{padding:8px 0 8px 22px;position:relative;border-bottom:1px solid var(--line)}
+  .guide li:last-child{border-bottom:none}
+  .guide li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--easy)}
+  .guide li.warn::before{background:var(--hard)}
+  .guide li.work::before{background:var(--work)}
+  .guide b{color:var(--paper)}
+  .foot{text-align:center;color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:30px;letter-spacing:.06em}
+
+  .editrace{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .editrace label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .editrace input{background:var(--ink);border:1px solid var(--line);border-radius:8px;color:var(--paper);padding:6px 8px;font-family:var(--mono);font-size:13px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Run Hub</h1>
+        <div class="sub">Road to the Half &middot; Target 2:15</div>
+      </div>
+    </div>
+    <div class="count">
+      <div class="big" id="countNum">--</div>
+      <div class="lbl" id="countLbl">days to race</div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" data-v="overview">Overview</button>
+    <button data-v="plan">Plan</button>
+    <button data-v="log">Log</button>
+    <button data-v="guide">Guide</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="view active" id="overview">
+    <div class="rule">
+      <h3>The one rule</h3>
+      <p>Run easy, most of the time. If you can't <span class="tt">say a full sentence</span> out loud, you're going too fast. Make the first kilometre of every run feel insultingly slow &mdash; that's where the engine gets built.</p>
+    </div>
+
+    <div class="grid three" style="margin-top:14px">
+      <div class="card stat"><div class="n" id="sWeek">1</div><div class="k">current week</div></div>
+      <div class="card stat"><div class="n" id="sKm">0</div><div class="k">km logged</div></div>
+      <div class="card stat"><div class="n" id="sRuns">0</div><div class="k">runs logged</div></div>
+    </div>
+
+    <h2 class="sec">This week</h2>
+    <div class="card" id="thisWeekCard"></div>
+
+    <h2 class="sec">Your target paces</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Effort</th><th>Pace /km</th><th>What it feels like</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-easy">Easy / Long</span></td><td class="pace">7:30&ndash;8:30</td><td>Full conversation. Boring. Correct.</td></tr>
+          <tr><td><span class="tag t-work">Tempo</span></td><td class="pace">6:15&ndash;6:30</td><td>Comfortably hard. A few words at a time.</td></tr>
+          <tr><td><span class="tag t-hard">Goal HM pace</span></td><td class="pace">6:24</td><td>Your race pace for a 2:15 finish.</td></tr>
+          <tr><td><span class="tag t-hard">2:17 finish</span></td><td class="pace">6:30</td><td>Also a great day. Almost no difference.</td></tr>
+          <tr><td><span class="tag t-rest">Your "easy" 6:00</span></td><td class="pace">6:00</td><td>Actually tempo. Save it for the hard days.</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">For reference: 2:30 = 7:06/km (very safe) &middot; 2:00 = 5:41/km (a goal for your <i>next</i> half).</p>
+    </div>
+
+    <h2 class="sec">Race day</h2>
+    <div class="card">
+      <p style="margin:0">Set your actual race date so the countdown and "current week" stay accurate.</p>
+      <div class="editrace">
+        <label for="raceInput">Half marathon date</label>
+        <input type="date" id="raceInput" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="plan">
+    <div class="phasebar">
+      <span><i style="background:var(--easy)"></i>Easy</span>
+      <span><i style="background:var(--work)"></i>Tempo / Intervals / Strides</span>
+      <span><i style="background:var(--hard)"></i>Long &amp; Race</span>
+      <span><i style="background:var(--rest)"></i>Mobility / Rest</span>
+    </div>
+    <p class="hint" style="margin:0 2px 14px">Tap a week to expand. Tick sessions as you finish them &mdash; progress saves automatically. Long runs sit on <b>Saturday</b>, but Saturday and Sunday are interchangeable &mdash; run it whichever day your week allows, just keep the day before it light. Cutback weeks are lighter on purpose: that's when fitness actually sticks.</p>
+    <div id="planList"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="view" id="log">
+    <div class="nostore" id="nostore">Heads up: this browser is blocking saved storage, so logs won't persist after you close the page. Try hosting the file (see the chat) or opening it in a normal browser tab.</div>
+    <div class="card">
+      <p class="eyebrow">Add a run</p>
+      <form class="add" id="addForm" autocomplete="off">
+        <div class="fld"><label>Date</label><input type="date" id="fDate" /></div>
+        <div class="fld"><label>Distance (km)</label><input type="text" id="fDist" inputmode="decimal" placeholder="8.15" /></div>
+        <div class="fld"><label>Time</label><input type="text" id="fTime" placeholder="51:48 or 1:26:00" /></div>
+        <div class="fld"><label>Type / how it felt</label><input type="text" id="fNote" placeholder="Long run &mdash; easy, no walk breaks" /></div>
+        <div class="fld go"><button class="primary" type="submit">Log it</button></div>
+      </form>
+      <p class="hint">Pace is calculated for you. Time accepts <b>mm:ss</b> (51:48) or <b>h:mm:ss</b> (1:26:00). Decimals can use a dot or comma.</p>
+    </div>
+    <div class="runs" id="runsList"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="guide">
+    <h2 class="sec" style="margin-top:4px">How this plan works</h2>
+    <div class="card guide">
+      <p>You already have the distance base &mdash; you've run 22 km in one go. The gap isn't fitness, it's <b>aerobic endurance and pacing discipline</b>. Years of soccer and basketball built your fast, explosive system; the slow, run-all-day system just hasn't been trained yet. That's the whole project.</p>
+    </div>
+
+    <h2 class="sec">The weekly shape</h2>
+    <div class="card guide">
+      <ul>
+        <li><b>3 runs as the core</b> (an optional 4th easy jog if a week feels good): two short easy runs and one long run.</li>
+        <li><b>The long run is the engine.</b> Early on it's run/walk in a ladder &mdash; 4 min run / 1 walk, then 5/1, 8/1, 10/1 &mdash; stretching the running portion until walk breaks become optional.</li>
+        <li class="work"><b>Strides, then tempo.</b> Short 15&ndash;20s accelerations early channel your speed safely. Later, tempo blocks teach you to <i>hold</i> 6:15&ndash;6:30 &mdash; the skill that wins this race.</li>
+        <li><b>Run/walk is a method, not a failure.</b> Disciplined run/walk finishes plenty of half and full marathons faster than grinding and blowing up. Keep using it on race day if it serves you.</li>
+      </ul>
+    </div>
+
+    <h2 class="sec">Body maintenance</h2>
+    <div class="card guide">
+      <ul>
+        <li class="warn"><b>Two mobility days a week.</b> One foot &amp; calf focused (your plantar fascia insurance): calf raises, towel scrunches, calf and foot stretches. One hip focused: hip flexors, glute bridges, leg swings.</li>
+        <li class="warn"><b>Plantar fasciitis watch.</b> It resolved &mdash; keep it that way. A flare is the one thing that could derail 12 weeks. If the arch/heel grumbles, back off volume early rather than running through it.</li>
+        <li><b>Keep your gym days.</b> Strength helps. Just don't stack a heavy leg session the day before your long run &mdash; give the long run fresh legs.</li>
+      </ul>
+    </div>
+
+    <h2 class="sec">Race-day plan</h2>
+    <div class="card guide">
+      <ul>
+        <li><b>Start slower than feels right.</b> Your instinct will scream to go out fast. The runners passing you at km 2 are the ones you'll pass at km 16.</li>
+        <li><b>Run the run/walk you rehearsed</b> in weeks 9&ndash;10. No new strategies on race day.</li>
+        <li class="work"><b>Negative split if you can.</b> Even effort, then spend whatever's left in the last 5 km.</li>
+      </ul>
+    </div>
+
+    <p class="foot">Built for the long game. Adjust freely &mdash; consistency beats any perfect week.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- storage: portable adapter ----------
+     cloud  -> Claude.ai artifact (window.storage)
+     local  -> any hosted/opened file (localStorage)
+     memory -> last-resort fallback (no persistence) */
+  var KEY = "runhub:state";
+  var store = (function(){
+    if(window.storage && typeof window.storage.get === "function"){
+      return {
+        mode:"cloud",
+        get:async function(k){ try{var r=await window.storage.get(k);return r&&r.value?r.value:null;}catch(e){return null;} },
+        set:async function(k,v){ try{await window.storage.set(k,v);}catch(e){} }
+      };
+    }
+    try{
+      var t="__rh_test";localStorage.setItem(t,"1");localStorage.removeItem(t);
+      return {
+        mode:"local",
+        get:async function(k){ return localStorage.getItem(k); },
+        set:async function(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+      };
+    }catch(e){}
+    var mem={};
+    return { mode:"memory", get:async function(k){return mem[k]||null;}, set:async function(k,v){mem[k]=v;} };
+  })();
+
+  function defaultState(){
+    return { raceDate: "2026-09-13", completed: {}, log: [] };
+  }
+
+  async function loadState(){
+    if(store.mode==="memory"){ document.getElementById("nostore").style.display="block"; }
+    try{
+      var raw = await store.get(KEY);
+      if(raw){ return Object.assign(defaultState(), JSON.parse(raw)); }
+    }catch(e){ /* missing / parse -> default */ }
+    return defaultState();
+  }
+  async function saveState(s){
+    try{ await store.set(KEY, JSON.stringify(s)); }
+    catch(e){ console.error("save failed", e); }
+  }
+
+  var state = defaultState();
+
+  /* ---------- seed runs (your history, before the plan) ---------- */
+  var SEED = [
+    {d:12.34, t:5160, note:"Moderate", e:"work"},
+    {d:12.34, t:5340, note:"Moderate", e:"work"},
+    {d:8.15,  t:3108, note:"Relatively easy", e:"easy"},
+    {d:6.13,  t:2602, note:"Easy to moderate", e:"easy"},
+    {d:12.26, t:5100, note:"Moderate", e:"work"},
+    {d:6.1,   t:2973, note:"Plantar fasciitis \u2014 hurt", e:"hard"},
+    {d:22.71, t:10020, note:"The crazy run. Hurt and did it anyway.", e:"hard"},
+    {d:11.5,  t:6360, note:"Moderate", e:"work"}
+  ];
+
+  /* ---------- 12-week plan ---------- */
+  var PHASE = {base:"Base", build:"Build", peak:"Peak", taper:"Taper", race:"Race week"};
+  function S(day,type,title,detail,effort){return {day:day,type:type,title:title,detail:detail,e:effort};}
+
+  var PLAN = [
+    {n:1, phase:"base", title:"Find the slow gear", km:20, sessions:[
+      S("Tue","easy","Easy 5 km","First km comically slow. Talk test the whole way.","easy"),
+      S("Wed","rest","Mobility \u2014 foot & calf","Calf raises, towel scrunches, calf/foot stretches.","rest"),
+      S("Thu","work","Easy 5 km + 4\u00d715s strides","Strides at the end: fast but relaxed, full recovery between.","work"),
+      S("Sun","rest","Mobility \u2014 hips","Hip flexors, glute bridges, leg swings.","rest"),
+      S("Sat","hard","Long 10 km","Run/walk 4:1 (4 min run, 1 min walk). Easy effort.","hard")
+    ]},
+    {n:2, phase:"base", title:"Stretch the run portion", km:22, sessions:[
+      S("Tue","easy","Easy 6 km","Conversational. Resist checking the pace.","easy"),
+      S("Wed","rest","Mobility \u2014 foot & calf","Same routine. Two minutes counts.","rest"),
+      S("Thu","work","Easy 5 km + 4\u00d720s strides","Channel the soccer speed into clean short bursts.","work"),
+      S("Sat","hard","Long 11 km","Run/walk 5:1.","hard")
+    ]},
+    {n:3, phase:"base", title:"Build the habit", km:25, sessions:[
+      S("Tue","easy","Easy 6 km","Easy.","easy"),
+      S("Wed","rest","Mobility \u2014 hips","","rest"),
+      S("Thu","work","Easy 6 km + 6\u00d720s strides","","work"),
+      S("Sat","hard","Long 13 km","Run/walk 6:1.","hard")
+    ]},
+    {n:4, phase:"base", title:"Cutback \u2014 let it stick", km:19, cut:true, sessions:[
+      S("Tue","easy","Easy 5 km","Relaxed.","easy"),
+      S("Thu","work","Easy 5 km + strides","","work"),
+      S("Sat","hard","Long 9 km","Run/walk 6:1, no pressure. Legs should feel fresh after.","hard")
+    ]},
+    {n:5, phase:"build", title:"Meet your tempo", km:26, sessions:[
+      S("Tue","easy","Easy 6 km","","easy"),
+      S("Thu","work","Tempo 6 km","2 km easy / 2 km @ 6:15\u20136:30 / 2 km easy.","work"),
+      S("Sat","hard","Long 14 km","Run/walk 8:1.","hard")
+    ]},
+    {n:6, phase:"build", title:"Lengthen the tempo", km:29, sessions:[
+      S("Tue","easy","Easy 6 km","","easy"),
+      S("Thu","work","Tempo 7 km","2 easy / 3 @ goal-ish pace / 2 easy.","work"),
+      S("Sat","hard","Long 16 km","Run/walk 10:1.","hard")
+    ]},
+    {n:7, phase:"build", title:"Add some reps", km:31, sessions:[
+      S("Tue","easy","Easy 7 km","","easy"),
+      S("Thu","work","Intervals \u2014 6\u00d73 min","Comfortably hard, 90s walk/jog between. Warm up + cool down.","work"),
+      S("Sat","hard","Long 17 km","Run/walk 12:1, or try one continuous 5 km block.","hard")
+    ]},
+    {n:8, phase:"build", title:"Cutback \u2014 absorb", km:23, cut:true, sessions:[
+      S("Tue","easy","Easy 5 km","","easy"),
+      S("Thu","work","Easy 6 km + strides","","work"),
+      S("Sat","hard","Long 12 km","Mostly continuous wherever it feels good.","hard")
+    ]},
+    {n:9, phase:"peak", title:"Goal pace appears", km:33, sessions:[
+      S("Tue","easy","Easy 7 km","","easy"),
+      S("Thu","work","Tempo 8 km","2 easy / 4 @ goal HM pace (6:24) / 2 easy.","work"),
+      S("Sat","hard","Long 18 km","Minimise walk breaks \u2014 15:1 or continuous blocks.","hard")
+    ]},
+    {n:10, phase:"peak", title:"Dress rehearsal", km:32, sessions:[
+      S("Tue","easy","Easy 6 km","","easy"),
+      S("Thu","work","Goal-pace 7 km","5 km @ goal pace sandwiched in easy.","work"),
+      S("Sat","hard","Long 19\u201320 km","Practice race-day fuelling and your run/walk strategy.","hard")
+    ]},
+    {n:11, phase:"taper", title:"Taper \u2014 recharge", km:25, sessions:[
+      S("Tue","easy","Easy 6 km","","easy"),
+      S("Thu","work","Sharpen 6 km","2 easy / 2 @ goal pace / 2 easy. Short and crisp.","work"),
+      S("Sat","hard","Long 13 km","Relaxed. Resist the urge to test your fitness.","hard")
+    ]},
+    {n:12, phase:"race", title:"Race week", km:30, sessions:[
+      S("Tue","easy","Easy 5 km","","easy"),
+      S("Thu","work","Easy 4 km + 4\u00d720s strides","Stay sharp, stay fresh.","work"),
+      S("Sat","rest","Rest / light mobility","Trust the work. Hydrate. Lay out your kit.","rest"),
+      S("Race","hard","RACE \u2014 Half Marathon 21.1 km","Target 2:15 (6:24/km). Start slow, run your rehearsed run/walk, finish with dignity.","hard")
+    ]}
+  ];
+
+  /* ---------- helpers ---------- */
+  function pad(n){return (n<10?"0":"")+n;}
+  function fmtPace(sec){var m=Math.floor(sec/60);return m+":"+pad(Math.round(sec-m*60));}
+  function fmtTime(sec){
+    sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor((sec-h*3600)/60),s=sec-h*3600-m*60;
+    return h>0 ? h+":"+pad(m)+":"+pad(s) : m+":"+pad(s);
+  }
+  function parseTime(str){
+    str=(str||"").trim();if(!str)return null;
+    var p=str.split(":").map(function(x){return parseFloat(x);});
+    if(p.some(isNaN))return null;
+    if(p.length===3)return p[0]*3600+p[1]*60+p[2];
+    if(p.length===2)return p[0]*60+p[1];
+    if(p.length===1)return p[0]*60; // bare number = minutes
+    return null;
+  }
+  function parseDist(str){var v=parseFloat((str||"").replace(",","."));return isNaN(v)?null:v;}
+  function effortClass(e){return e==="easy"?"t-easy":e==="hard"?"t-hard":e==="work"?"t-work":"t-rest";}
+  function todayISO(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+
+  function daysToRace(){
+    var r=new Date(state.raceDate+"T00:00:00");
+    var t=new Date();t.setHours(0,0,0,0);
+    return Math.round((r-t)/86400000);
+  }
+  function currentWeek(){
+    var d=daysToRace();
+    if(d<0) return 13; // race done
+    var weeksOut=Math.ceil(d/7);
+    return Math.max(1, Math.min(12, 13-weeksOut));
+  }
+
+  /* ---------- render: overview ---------- */
+  function renderOverview(){
+    var d=daysToRace(), cn=document.getElementById("countNum"), cl=document.getElementById("countLbl");
+    if(d>0){cn.textContent=d;cl.textContent=d===1?"day to race":"days to race";cn.style.color="var(--easy)";}
+    else if(d===0){cn.textContent="GO";cl.textContent="race day";cn.style.color="var(--hard)";}
+    else{cn.textContent="\u2713";cl.textContent="race done";cn.style.color="var(--work)";}
+
+    var cw=currentWeek();
+    document.getElementById("sWeek").textContent = cw>12 ? "\u2713" : cw;
+    var totalKm=0, count=0;
+    state.log.concat(SEED).forEach(function(r){totalKm+=r.d;count++;});
+    document.getElementById("sKm").textContent=Math.round(totalKm);
+    document.getElementById("sRuns").textContent=count;
+
+    var wk = PLAN[Math.min(cw,12)-1];
+    var html='<p class="eyebrow">Week '+wk.n+" \u2014 "+PHASE[wk.phase]+(wk.cut?" (cutback)":"")+'</p>';
+    html+='<div style="font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;margin-bottom:6px">'+wk.title+'</div>';
+    wk.sessions.forEach(function(s){
+      html+='<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)">'
+        +'<span class="sday" style="min-width:34px">'+s.day+'</span>'
+        +'<span class="tag '+effortClass(s.e)+'" style="min-width:0">'+s.type+'</span>'
+        +'<span style="flex:1;font-size:14px">'+s.title+'</span></div>';
+    });
+    document.getElementById("thisWeekCard").innerHTML=html;
+
+    document.getElementById("raceInput").value=state.raceDate;
+  }
+
+  /* ---------- render: plan ---------- */
+  function renderPlan(){
+    var cw=currentWeek(), list=document.getElementById("planList"), html="";
+    PLAN.forEach(function(wk){
+      var ses=wk.sessions, done=0;
+      ses.forEach(function(s,i){ if(state.completed[wk.n+"-"+i]) done++; });
+      var pct=Math.round(done/ses.length*100);
+      var isNow=(wk.n===cw);
+      html+='<div class="week'+(isNow?" now open":"")+'" data-w="'+wk.n+'">';
+      html+='<div class="whead"><div class="wnum">'+(wk.n<10?"0":"")+wk.n+'</div>';
+      html+='<div class="wmeta"><div class="ph">'+PHASE[wk.phase]+(wk.cut?" \u00b7 cutback":"")+(isNow?' &nbsp;<span class="nowtag">this week</span>':"")+'</div><div class="ttl">'+wk.title+'</div></div>';
+      html+='<div class="wright">'+wk.km+' km<br>'+done+'/'+ses.length+'</div>';
+      html+='<span class="caret">\u25b6</span></div>';
+      html+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+      html+='<div class="wbody">';
+      ses.forEach(function(s,i){
+        var id=wk.n+"-"+i, checked=state.completed[id];
+        html+='<label class="ses'+(checked?" done":"")+'" data-id="'+id+'">'
+          +'<input type="checkbox" class="chk" '+(checked?"checked":"")+' data-id="'+id+'">'
+          +'<div class="sbody"><div class="row1"><span class="sday">'+s.day+'</span>'
+          +'<span class="tag '+effortClass(s.e)+'">'+s.type+'</span>'
+          +'<span class="stitle">'+s.title+'</span></div>'
+          +(s.detail?'<div class="sdetail">'+s.detail+'</div>':'')+'</div></label>';
+      });
+      html+='</div></div>';
+    });
+    list.innerHTML=html;
+
+    list.querySelectorAll(".whead").forEach(function(h){
+      h.addEventListener("click",function(){ h.parentNode.classList.toggle("open"); });
+    });
+    list.querySelectorAll(".chk").forEach(function(c){
+      c.addEventListener("change",function(e){
+        e.stopPropagation();
+        var id=c.getAttribute("data-id");
+        if(c.checked) state.completed[id]=true; else delete state.completed[id];
+        saveState(state);
+        c.closest(".ses").classList.toggle("done",c.checked);
+        // update header counts + bar without full rerender
+        var wkEl=c.closest(".week"), wn=wkEl.getAttribute("data-w");
+        var wk=PLAN[wn-1], done=0;
+        wk.sessions.forEach(function(s,i){ if(state.completed[wn+"-"+i]) done++; });
+        wkEl.querySelector(".wright").innerHTML=wk.km+" km<br>"+done+"/"+wk.sessions.length;
+        wkEl.querySelector(".bar > i").style.width=Math.round(done/wk.sessions.length*100)+"%";
+        document.getElementById("sWeek"); // noop keep refs
+      });
+      // prevent label toggle from collapsing week
+      c.addEventListener("click",function(e){e.stopPropagation();});
+    });
+  }
+
+  /* ---------- render: log ---------- */
+  function renderLog(){
+    var box=document.getElementById("runsList"), html="";
+    var logged=state.log.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+
+    function runRow(r,canDel,idx){
+      var pace=r.t/r.d;
+      return '<div class="run">'
+        +'<div class="dist">'+r.d.toFixed(2).replace(/\.00$/,"")+'<small>KM</small></div>'
+        +'<div class="mid"><div class="l1">'
+          +(r.date?'<span class="when">'+r.date+'</span>':'<span class="when">earlier</span>')
+          +'<span class="tag '+effortClass(r.e||"easy")+'">'+(r.e||"run")+'</span></div>'
+          +(r.note?'<div class="note">'+r.note+'</div>':'')+'</div>'
+        +'<div class="pacebox"><div class="p">'+fmtPace(pace)+' <span class="t">/km</span></div>'
+          +'<div class="t">'+fmtTime(r.t)+'</div></div>'
+        +(canDel?'<button class="del" data-i="'+idx+'" title="Delete">\u2715</button>':'')
+        +'</div>';
+    }
+
+    if(logged.length){
+      html+='<div class="subhead">On the plan</div>';
+      logged.forEach(function(r){ html+=runRow(r,true,r._i); });
+    }
+    html+='<div class="subhead">Runs so far (before the plan)</div>';
+    SEED.forEach(function(r){ html+=runRow(r,false); });
+
+    box.innerHTML=html;
+    box.querySelectorAll(".del").forEach(function(b){
+      b.addEventListener("click",function(){
+        var i=parseInt(b.getAttribute("data-i"),10);
+        state.log=state.log.filter(function(x){return x._i!==i;});
+        saveState(state); renderLog(); renderOverview();
+      });
+    });
+  }
+
+  /* ---------- add run ---------- */
+  document.getElementById("addForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var dist=parseDist(document.getElementById("fDist").value);
+    var t=parseTime(document.getElementById("fTime").value);
+    var note=document.getElementById("fNote").value.trim();
+    var date=document.getElementById("fDate").value || todayISO();
+    if(!dist || dist<=0){ alert("Enter a distance in km, e.g. 8.15"); return; }
+    if(!t || t<=0){ alert("Enter a time, e.g. 51:48 or 1:26:00"); return; }
+    var e = /race|hard|long/i.test(note) ? "hard" : /tempo|interval|fast|strides/i.test(note) ? "work" : "easy";
+    var entry={ _i:Date.now(), date:date, d:dist, t:t, note:note, e:e };
+    state.log.push(entry);
+    saveState(state);
+    document.getElementById("addForm").reset();
+    document.getElementById("fDate").value=todayISO();
+    renderLog(); renderOverview();
+  });
+
+  /* ---------- race date edit ---------- */
+  document.getElementById("raceInput").addEventListener("change",function(e){
+    if(e.target.value){ state.raceDate=e.target.value; saveState(state); renderOverview(); renderPlan(); }
+  });
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll("nav button").forEach(function(x){x.classList.remove("active");});
+      document.querySelectorAll(".view").forEach(function(x){x.classList.remove("active");});
+      b.classList.add("active");
+      document.getElementById(b.getAttribute("data-v")).classList.add("active");
+    });
+  });
+
+  /* ---------- boot ---------- */
+  (async function(){
+    state = await loadState();
+    // give seed log entries stable indices for delete logic (logged only)
+    state.log.forEach(function(r,i){ if(r._i===undefined) r._i=Date.now()+i; });
+    document.getElementById("fDate").value=todayISO();
+    renderOverview();
+    renderPlan();
+    renderLog();
+  })();
+})();
+</script>
